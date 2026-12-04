@@ -63,7 +63,8 @@ function Orb({ status, level, speaking }: { status: Status; level: number; speak
 }
 
 export default function VoicePage() {
-  const { data: cfg, loading: cfgLoading } = useApi<PublicConfig>("/config/public");
+  // Re-checked periodically so a page opened before configuration never stays stuck on "unavailable".
+  const { data: cfg, loading: cfgLoading } = useApi<PublicConfig>("/config/public", 30000);
   const vapiRef = useRef<import("@vapi-ai/web").default | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [level, setLevel] = useState(0);
@@ -164,8 +165,9 @@ export default function VoicePage() {
             </div>
             <Orb status={status} level={level} speaking={speaking} />
             {cfgLoading ? null : !ready ? (
-              <div className="max-w-md rounded-2xl border border-warn/30 bg-warn-soft px-5 py-4 text-center text-[13px] text-ink-700">
-                Browser voice isn&apos;t configured on this deployment yet (missing Vapi public key / assistant id). The phone line and API work independently.
+              <div className="max-w-md rounded-2xl border border-line bg-white/80 px-5 py-4 text-center text-[14px] text-ink-700 shadow-card">
+                Browser calling is unavailable right now.
+                {cfg?.phone_number ? <> Call Ava instead at <a className="font-semibold text-sky-brand hover:underline" href={`tel:${cfg.phone_number}`}>{fmtPhone(cfg.phone_number)}</a>.</> : " Please try again in a moment."}
               </div>
             ) : status === "live" || status === "connecting" ? (
               <div className="flex items-center gap-3">
