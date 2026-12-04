@@ -145,8 +145,8 @@ def assistant_config(backend_url: str, secret: str | None) -> dict:
         "serverMessages": ["tool-calls", "status-update", "conversation-update", "end-of-call-report"],
         "endCallMessage": "Thanks for calling, take care!",
         "voicemailMessage": "Hi, this is Ava from CareIntake. Please call us back when you have a moment to register.",
-        "maxDurationSeconds": 900,
-        "silenceTimeoutSeconds": 45,
+        "maxDurationSeconds": 480,  # 8 min: a full registration + appointment fits; protects the limited trial credit
+        "silenceTimeoutSeconds": 30,  # idle prompts at 14 s and 28 s, then hang up
         "backgroundDenoisingEnabled": True,
         "backgroundSound": "off",  # Vapi's default phone ambience ("office") turns to mush on compressed lines
         "backgroundDenoisingEnabled": True,  # cleaner caller audio from noisy mobiles → better transcription
