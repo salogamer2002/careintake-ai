@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+*.db
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+.next/
+.vercel/
+scripts/.vapi-state.json
+.DS_Store
+*.pdf
+SUBMISSION_EMAIL_DRAFT.md

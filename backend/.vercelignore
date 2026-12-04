@@ -1,0 +1,11 @@
+.venv
+__pycache__
+*.db
+.env
+tests
+.pytest_cache
+migrations
+Dockerfile
+.env.local
+.env.*
+.vercel
