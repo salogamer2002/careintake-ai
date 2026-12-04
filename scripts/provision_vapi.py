@@ -7,9 +7,9 @@ safe: it PATCHes the existing assistant and reuses the existing number.
 
 Usage:
   export VAPI_API_KEY=...            # Vapi *private* key (dashboard → API Keys)
-  export BACKEND_URL=https://<your-api>.up.railway.app
+  export BACKEND_URL=https://<your-api-host>
   export VAPI_WEBHOOK_SECRET=...     # same value configured on the backend
-  python scripts/provision_vapi.py [--area-code 415]
+  python scripts/provision_vapi.py [--area-code 469]
 
 Optional env:
   LLM_PROVIDER / LLM_MODEL   default openai / gpt-4.1 (e.g. groq / llama-3.3-70b-versatile)
@@ -183,6 +183,7 @@ def main() -> None:
             aid = r.json()["id"]
         state["assistant_id"] = aid
         print(f"✓ assistant {aid}")
+        STATE.write_text(json.dumps(state, indent=2))  # persist before the number step can fail
 
         if not args.skip_number:
             number = state.get("phone_number")

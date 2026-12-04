@@ -6,7 +6,7 @@ A caller dials a U.S. number and talks to **Ava**, a natural-sounding AI intake 
 
 | | |
 |---|---|
-| **Phone number** | _see `DEPLOYMENT_STATUS.md`_ (pending Vapi key provisioning) |
+| **Phone number** | **+1 (469) 570-7020** — call and talk to Ava (please use made-up details) |
 | **REST API** | https://careintake-api.vercel.app · interactive docs at [`/docs`](https://careintake-api.vercel.app/docs) |
 | **Dashboard** | https://careintake-dashboard.vercel.app (passcode in the submission email) |
 

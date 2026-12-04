@@ -5,7 +5,7 @@ Legend: ✅ done & verified · 🟡 done, awaiting external step · ⬜ not done
 ## Voice agent
 | Requirement | Status | Where |
 |---|---|---|
-| Real, dialable U.S. phone number | 🟡 | `scripts/provision_vapi.py` — needs the Vapi account key (see DEPLOYMENT_STATUS) |
+| Real, dialable U.S. phone number | ✅ | +1 (469) 570-7020, provisioned by `scripts/provision_vapi.py` |
 | Natural, LLM-powered conversation | ✅ | `backend/app/prompts/ava_system_prompt.md`, ElevenLabs + Deepgram config |
 | Collect all required demographics | ✅ | `services/registration.py`, `services/validation.py` |
 | Optional fields offered once | ✅ | prompt + `optional_offer` stage |
@@ -40,7 +40,7 @@ Legend: ✅ done & verified · 🟡 done, awaiting external step · ⬜ not done
 ## Deliverables
 | Item | Status |
 |---|---|
-| GitHub repository | see DEPLOYMENT_STATUS |
+| GitHub repository | ✅ https://github.com/salogamer2002/careintake-ai |
 | README (setup, architecture, stack rationale, env vars, limitations, next steps) | ✅ |
-| Phone number | 🟡 |
+| Phone number | ✅ +1 (469) 570-7020 |
 | API base URL | ✅ https://careintake-api.vercel.app |
