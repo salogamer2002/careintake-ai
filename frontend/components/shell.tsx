@@ -89,10 +89,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <button aria-label="Open navigation menu" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(true)}
           className="focus-ring grid h-10 w-10 place-items-center rounded-xl text-ink-700 transition hover:bg-canvas active:scale-95"><Menu size={22} /></button>
         <Link href="/" className="focus-ring rounded-xl"><Logo /></Link>
-        <Link href="/voice" aria-label="Talk to Ava"
+        {path !== "/voice" && <Link href="/voice" aria-label="Talk to Ava"
           className="focus-ring ml-auto inline-flex h-10 items-center gap-1.5 rounded-xl bg-action px-3.5 text-[13px] font-medium text-white shadow-[0_8px_20px_-8px_rgba(242,106,46,0.7)] transition hover:bg-action-hover active:scale-95">
           <Mic size={16} /><span className="hidden sm:inline">Talk to Ava</span>
-        </Link>
+        </Link>}
       </header>
       <AnimatePresence>
         {open && (

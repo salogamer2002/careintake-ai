@@ -51,7 +51,7 @@ export default function Overview() {
     <>
       <PageHeader eyebrow="Operations overview" title="Front desk," highlight="on autopilot."
         subtitle="Every number below is computed live from the production database — no mock metrics."
-        actions={<Link href="/voice"><Button variant="action" icon={Mic}>Talk to Ava</Button></Link>} />
+        actions={<Link href="/voice" className="hidden lg:block"><Button variant="action" icon={Mic}>Talk to Ava</Button></Link>} />
 
       {/* Hero call card */}
       <Reveal>
