@@ -151,7 +151,8 @@ def email(value: Any) -> str:
     v = re.sub(r"\s+dot\s+", ".", v)
     v = v.replace(" ", "")
     try:
-        return validate_email(v, check_deliverability=False).normalized
+        # ASCII-only: international (SMTPUTF8) addresses would let non-English script through.
+        return validate_email(v, check_deliverability=False, allow_smtputf8=False).normalized
     except EmailNotValidError:
         raise FieldError("That email address doesn't look valid. Could you spell it out?") from None
 
