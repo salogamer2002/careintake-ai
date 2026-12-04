@@ -70,7 +70,8 @@ FIELD_PROPS = {
 
 TOOLS = [
     tool("update_patient_info",
-         "Save any patient details the caller just provided or corrected. Pass only fields the caller actually said. "
+         "Call this IMMEDIATELY after every caller answer that contains any detail — even a one-word answer like 'Male' — before you reply. "
+         "Pass only fields the caller actually said, exactly as heard (never pad or fix a phone number yourself). "
          "Returns which fields were saved, which were invalid (re-ask those), what is still missing, and duplicate-record hints.",
          FIELD_PROPS),
     tool("use_existing_record",
@@ -81,7 +82,7 @@ TOOLS = [
     tool("submit_registration",
          "Save the registration. Call ONLY after the caller explicitly confirmed the latest read-back.",
          {"caller_confirmed": {"type": "boolean", "description": "True only if the caller clearly said the read-back is correct"}},
-         ["caller_confirmed"], speak="Perfect, let me get that saved for you."),
+         ["caller_confirmed"]),
     tool("restart_registration", "Caller wants to start over. Clears all collected details."),
     tool("get_appointment_slots", "Get available first-appointment times (demo availability).",
          {"preference": {**S, "description": "Optional preference such as morning, afternoon, or a weekday"}}),
@@ -127,6 +128,9 @@ def assistant_config(backend_url: str, secret: str | None) -> dict:
             "similarityBoost": 0.8,
             "style": 0.15,
             "useSpeakerBoost": True,
+            "optimizeStreamingLatency": 3,  # max latency optimisation that keeps ElevenLabs' text normaliser (numbers, dates)
+            # Start synthesising after a short phrase instead of waiting for ~30 chars → audio starts sooner.
+            "chunkPlan": {"enabled": True, "minCharacters": 12, "punctuationBoundaries": [".", "!", "?", ",", ";", ":"]},
         },
         "transcriber": {
             "provider": "deepgram",
@@ -142,10 +146,12 @@ def assistant_config(backend_url: str, secret: str | None) -> dict:
         "maxDurationSeconds": 900,
         "silenceTimeoutSeconds": 45,
         "backgroundDenoisingEnabled": True,
-        "startSpeakingPlan": {"waitSeconds": 0.4, "smartEndpointingPlan": {"provider": "livekit"}},
+        "startSpeakingPlan": {"waitSeconds": 0.4, "smartEndpointingPlan": {"provider": "livekit"},
+                              # end-of-turn fallback when the transcript has no final punctuation (default 1.5 s felt laggy)
+                              "transcriptionEndpointingPlan": {"onPunctuationSeconds": 0.1, "onNoPunctuationSeconds": 1.0, "onNumberSeconds": 0.5}},
         "stopSpeakingPlan": {"numWords": 2, "voiceSeconds": 0.2, "backoffSeconds": 1},
         "messagePlan": {"idleMessages": ["Are you still there?", "Take your time, I'm here whenever you're ready."],
-                        "idleTimeoutSeconds": 9, "idleMessageMaxSpokenCount": 2},
+                        "idleTimeoutSeconds": 14, "idleMessageMaxSpokenCount": 2},
         "analysisPlan": {"summaryPlan": {"enabled": True}},
         "metadata": {"app": "careintake-ai"},
     }

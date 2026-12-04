@@ -110,18 +110,18 @@ def build_readback(draft: dict) -> str:
     parts = []
     name = f"{draft.get('first_name', '')} {draft.get('last_name', '')}".strip()
     if name:
-        parts.append(f"Name: {name} (last name spelled {'-'.join(draft.get('last_name', '').upper())})")
+        parts.append(f"{name}, last name spelled {'-'.join(draft.get('last_name', '').upper())}")
     if draft.get("date_of_birth"):
-        parts.append(f"Date of birth: {_spoken_date(draft['date_of_birth'])}")
+        parts.append(f"Born {_spoken_date(draft['date_of_birth'])}")
     if draft.get("sex"):
-        parts.append(f"Sex: {draft['sex']}")
+        parts.append("Sex: declined to answer" if draft["sex"] == "Decline to Answer" else draft["sex"])
     if draft.get("phone_number"):
-        parts.append(f"Phone: {_spoken_digits(draft['phone_number'])}")
+        parts.append(f"Phone number {_spoken_digits(draft['phone_number'])}")
     addr = draft.get("address_line_1")
     if addr:
         line2 = f", {draft['address_line_2']}" if draft.get("address_line_2") else ""
         state_name = US_STATES.get(draft.get("state", ""), draft.get("state", ""))
-        parts.append(f"Address: {addr}{line2}, {draft.get('city', '')}, {state_name} {_spoken_digits(draft.get('zip_code', ''))}")
+        parts.append(f"Address {addr}{line2}, {draft.get('city', '')}, {state_name}, {_spoken_digits(draft.get('zip_code', ''))}")
     if draft.get("email"):
         parts.append(f"Email: {_spoken_email(draft['email'])}")
     if draft.get("insurance_provider") or draft.get("insurance_member_id"):
