@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { Activity, CalendarDays, Code2, LayoutDashboard, LogOut, Menu, PhoneCall, Server, Sparkles, Users, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Activity, CalendarDays, Code2, LayoutDashboard, LogOut, Menu, Mic, PhoneCall, Server, Sparkles, Users, X } from "lucide-react";
 import { cx, fmtPhone } from "@/lib/format";
 import { useApi } from "@/lib/api";
 import type { PublicConfig } from "@/lib/types";
@@ -67,22 +68,49 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const path = usePathname();
+  useEffect(() => setOpen(false), [path]);
+  // Drawer behaves like a modal: Escape closes it, the page behind doesn't scroll, focus moves inside.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    closeRef.current?.focus();
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+  }, [open]);
   return (
     <div className="bg-mesh min-h-screen">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] border-r border-line/70 bg-white/80 backdrop-blur-xl lg:block"><Sidebar /></aside>
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-white/80 px-4 py-3 backdrop-blur-xl lg:hidden">
-        <Logo />
-        <button aria-label="Open menu" onClick={() => setOpen(true)} className="focus-ring rounded-lg p-2 text-ink-700"><Menu size={20} /></button>
+      {/* Mobile/tablet top bar: menu button on the LEFT, on the same side the drawer opens from (Material / iOS convention). */}
+      <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-line bg-white/85 px-3 py-2.5 backdrop-blur-xl lg:hidden">
+        <button aria-label="Open navigation menu" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(true)}
+          className="focus-ring grid h-10 w-10 place-items-center rounded-xl text-ink-700 transition hover:bg-canvas active:scale-95"><Menu size={22} /></button>
+        <Link href="/" className="focus-ring rounded-xl"><Logo /></Link>
+        <Link href="/voice" aria-label="Talk to Ava"
+          className="focus-ring ml-auto inline-flex h-10 items-center gap-1.5 rounded-xl bg-action px-3.5 text-[13px] font-medium text-white shadow-[0_8px_20px_-8px_rgba(242,106,46,0.7)] transition hover:bg-action-hover active:scale-95">
+          <Mic size={16} /><span className="hidden sm:inline">Talk to Ava</span>
+        </Link>
       </header>
-      {open && (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-ink-950/40" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-[280px] bg-canvas shadow-lift">
-            <button aria-label="Close menu" onClick={() => setOpen(false)} className="absolute right-3 top-5 rounded-lg p-2 text-ink-500"><X size={18} /></button>
-            <Sidebar onNavigate={() => setOpen(false)} />
-          </aside>
-        </div>
-      )}
+      <AnimatePresence>
+        {open && (
+          <div className="fixed inset-0 z-40 lg:hidden">
+            <motion.div className="absolute inset-0 bg-ink-950/35 backdrop-blur-[2px]" onClick={() => setOpen(false)}
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} />
+            <motion.aside id="mobile-nav" role="dialog" aria-modal="true" aria-label="Navigation"
+              className="absolute inset-y-0 left-0 w-[300px] max-w-[85vw] bg-white shadow-lift"
+              initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", stiffness: 380, damping: 38 }}
+              drag="x" dragConstraints={{ left: -300, right: 0 }} dragElastic={{ left: 0.2, right: 0 }}
+              onDragEnd={(_, info) => { if (info.offset.x < -80 || info.velocity.x < -400) setOpen(false); }}>
+              <button ref={closeRef} aria-label="Close navigation menu" onClick={() => setOpen(false)}
+                className="focus-ring absolute right-3 top-6 z-10 grid h-9 w-9 place-items-center rounded-xl text-ink-500 hover:bg-canvas"><X size={18} /></button>
+              <Sidebar onNavigate={() => setOpen(false)} />
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
       <main className="lg:pl-[264px]">
         <div className="mx-auto max-w-[1360px] px-4 pb-16 pt-6 sm:px-8 lg:pt-9">{children}</div>
         <footer className="mx-auto max-w-[1360px] px-4 pb-8 text-[12px] text-ink-400 sm:px-8">
