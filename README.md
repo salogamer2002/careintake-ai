@@ -121,7 +121,7 @@ No keys are committed; all secrets live in the hosting provider's environment se
 - Full payloads are logged for review — appropriate only because data is fictional. Real PHI would require redaction, a BAA-covered stack, audit logging and encryption controls.
 - Appointment availability is mock data (two providers, fixed slots).
 - Serverless cold starts can add ~1 s to the first webhook after idle; Vapi's filler phrase covers the save step.
-- Free-tier limits: Vapi credit (~60–80 call-minutes), Supabase pauses after 7 days of inactivity.
+- Free-tier limits: Vapi credit (~60–80 call-minutes). Supabase pauses free projects after 7 days without database activity, so a daily Vercel cron hits `/health`, which reads the `patients` table, and keeps the database awake.
 
 ## Next steps
 1. Per-staff authentication (SSO) and role-based access; audit trail of every record change.

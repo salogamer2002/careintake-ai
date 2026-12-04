@@ -42,7 +42,9 @@ api = APIRouter(dependencies=[Depends(require_api_key)])
 @public.get("/health")
 def health(db: Session = Depends(get_db)):
     try:
-        db.execute(text("SELECT 1"))
+        # A real table read (not just SELECT 1): the daily Vercel cron hits /health, and this counts as
+        # database activity, so the free-tier Supabase project is never auto-paused for inactivity.
+        db.execute(text("SELECT count(*) FROM patients"))
         db_ok = True
     except Exception:  # noqa: BLE001
         db_ok = False
