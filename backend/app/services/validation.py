@@ -77,8 +77,21 @@ def _smart_case(value: str) -> str:
     return value
 
 
+# Records are stored in English (Latin) letters. Multilingual speech-to-text can write a spoken
+# place name in another script (e.g. Urdu/Hindi speech -> Devanagari); reject that so the agent
+# asks the caller to spell it instead of saving text the clinic can't read or mail to.
+_NON_LATIN = re.compile(r"[^\x00-\x7FÀ-ÖØ-öø-ÿ’‘“”–—]")
+
+
+def _latin_only(v: str, label: str) -> str:
+    if _NON_LATIN.search(v):
+        raise FieldError(f"Part of the {label} came through in a non-English script. "
+                         f"Please ask the caller to spell that part letter by letter in English.")
+    return v
+
+
 def person_name(value: Any, label: str = "name") -> str:
-    v = _clean(value)
+    v = _latin_only(_clean(value), label)
     # Callers often spell: "D-A-V-I-S" or "D A V I S" -> "Davis"
     if re.fullmatch(r"(?:[A-Za-z][ \-.]){2,}[A-Za-z]", v):
         v = re.sub(r"[ \-.]", "", v)
@@ -144,7 +157,7 @@ def email(value: Any) -> str:
 
 
 def address_line(value: Any, label: str = "street address", required: bool = True) -> str:
-    v = _clean(value)
+    v = _latin_only(_clean(value), label)
     if not v:
         raise FieldError(f"The {label} can't be empty.")
     if len(v) > 200:
@@ -155,7 +168,7 @@ def address_line(value: Any, label: str = "street address", required: bool = Tru
 
 
 def city(value: Any) -> str:
-    v = _clean(value)
+    v = _latin_only(_clean(value), "city")
     if not 1 <= len(v) <= 100:
         raise FieldError("The city must be between 1 and 100 characters.")
     if not re.fullmatch(r"[A-Za-zÀ-ÖØ-öø-ÿ .'\-]+", v):
@@ -187,7 +200,7 @@ def zip_code(value: Any) -> str:
 
 def free_text(max_len: int, label: str) -> Callable[[Any], str]:
     def _v(value: Any) -> str:
-        v = _clean(value)
+        v = _latin_only(_clean(value), label)
         if not v:
             raise FieldError(f"The {label} can't be empty.")
         if len(v) > max_len:

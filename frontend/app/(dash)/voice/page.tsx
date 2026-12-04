@@ -62,6 +62,17 @@ function Orb({ status, level, speaking }: { status: Status; level: number; speak
   );
 }
 
+/** Vapi/Daily errors arrive as nested objects ({ error: { msg } }, { errorMsg }, Error…); flatten to text. */
+function describeError(e: unknown): string {
+  if (!e) return "unknown error";
+  if (typeof e === "string") return e;
+  if (e instanceof Error) return e.message;
+  const o = e as Record<string, unknown>;
+  for (const k of ["errorMsg", "msg", "message"]) if (typeof o[k] === "string") return o[k] as string;
+  if (o.error) return describeError(o.error);
+  try { return JSON.stringify(e); } catch { return String(e); }
+}
+
 export default function VoicePage() {
   // Re-checked periodically so a page opened before configuration never stays stuck on "unavailable".
   const { data: cfg, loading: cfgLoading } = useApi<PublicConfig>("/config/public", 30000);
@@ -114,7 +125,15 @@ export default function VoicePage() {
     vapi.on("speech-start", () => setSpeaking(true));
     vapi.on("speech-end", () => setSpeaking(false));
     vapi.on("volume-level", (v: number) => setLevel(v));
-    vapi.on("error", (e: unknown) => { console.error(e); toast.error("Voice connection problem — please try again."); setStatus("ended"); });
+    vapi.on("error", (e: unknown) => {
+      // When Ava hangs up, the WebRTC room is closed and the SDK reports it as an "ejection" error.
+      // That's a normal end of call, not a failure — treat it like call-end.
+      const msg = describeError(e);
+      setSpeaking(false); setLevel(0); setStatus("ended");
+      if (/eject|meeting has ended|meeting ended/i.test(msg)) return;
+      console.warn("Voice call error:", msg);
+      toast.error("Voice connection problem — please try again.");
+    });
     vapi.on("message", (m: { type?: string; role?: string; transcriptType?: string; transcript?: string }) => {
       if (m.type !== "transcript" || !m.transcript) return;
       const role = m.role === "assistant" ? "agent" : "caller";
@@ -130,7 +149,7 @@ export default function VoicePage() {
       const c = await vapi.start(cfg.vapi_assistant_id);
       if (c?.id) setCallId(c.id);
     } catch (e) {
-      console.error(e);
+      console.warn("Voice call failed to start:", describeError(e));
       toast.error("Couldn't start the call. Check microphone permission.");
       setStatus("idle");
     }
