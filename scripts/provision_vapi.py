@@ -107,9 +107,8 @@ def assistant_config(backend_url: str, secret: str | None) -> dict:
     return {
         "name": "Ava - CareIntake Registration",
         "firstMessage": (
-            "Hi, thanks for calling CareIntake! This is Ava, the clinic's virtual assistant. "
-            "I can get you registered in just a few minutes — and since this is a demo line, made-up details are perfect. "
-            "What's your first and last name?"
+            "Hi, thanks for calling CareIntake! I'm Ava, and I'll get you registered in a few minutes. "
+            "Made-up details are fine on this demo line. What's your first and last name?"
         ),
         "firstMessageMode": "assistant-speaks-first",
         "model": {
@@ -124,13 +123,16 @@ def assistant_config(backend_url: str, secret: str | None) -> dict:
             "provider": "11labs",
             "voiceId": os.getenv("VOICE_ID", "EXAVITQu4vr4xnSDxMaL"),
             "model": "eleven_flash_v2_5",  # lowest-latency multilingual ElevenLabs model (EN + ES)
-            "stability": 0.45,
-            "similarityBoost": 0.8,
-            "style": 0.15,
+            # Tuned for narrow-band phone lines (8 kHz, often re-compressed on international routes):
+            # a steadier voice with no style exaggeration survives codecs without sounding warbly/robotic.
+            "stability": 0.6,
+            "similarityBoost": 0.75,
+            "style": 0.0,
             "useSpeakerBoost": True,
-            "optimizeStreamingLatency": 3,  # max latency optimisation that keeps ElevenLabs' text normaliser (numbers, dates)
-            # Start synthesising after a short phrase instead of waiting for ~30 chars → audio starts sooner.
-            "chunkPlan": {"enabled": True, "minCharacters": 12, "punctuationBoundaries": [".", "!", "?", ",", ";", ":"]},
+            "optimizeStreamingLatency": 2,  # keeps full text normalisation and quality; flash is already ~75 ms
+            # Synthesise whole phrases/sentences: fewer, longer chunks = continuous natural prosody,
+            # no audible seams between tiny fragments (12-char chunks sounded choppy).
+            "chunkPlan": {"enabled": True, "minCharacters": 30, "punctuationBoundaries": [".", "!", "?", ";", ":"]},
         },
         "transcriber": {
             "provider": "deepgram",
@@ -146,6 +148,8 @@ def assistant_config(backend_url: str, secret: str | None) -> dict:
         "maxDurationSeconds": 900,
         "silenceTimeoutSeconds": 45,
         "backgroundDenoisingEnabled": True,
+        "backgroundSound": "off",  # Vapi's default phone ambience ("office") turns to mush on compressed lines
+        "backgroundDenoisingEnabled": True,  # cleaner caller audio from noisy mobiles → better transcription
         "startSpeakingPlan": {"waitSeconds": 0.4, "smartEndpointingPlan": {"provider": "livekit"},
                               # end-of-turn fallback when the transcript has no final punctuation (default 1.5 s felt laggy)
                               "transcriptionEndpointingPlan": {"onPunctuationSeconds": 0.1, "onNoPunctuationSeconds": 1.0, "onNumberSeconds": 0.5}},
