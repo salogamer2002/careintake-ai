@@ -106,9 +106,9 @@ def assistant_config(backend_url: str, secret: str | None) -> dict:
     return {
         "name": "Ava - CareIntake Registration",
         "firstMessage": (
-            "Hi there, thanks for calling CareIntake! I'm Ava, a virtual assistant, and I can get you registered "
-            "as a new patient in just a few minutes. Since this is a demo line, please use made-up details. "
-            "Could I start with your first and last name?"
+            "Hi, thanks for calling CareIntake! This is Ava, the clinic's virtual assistant. "
+            "I can get you registered in just a few minutes — and since this is a demo line, made-up details are perfect. "
+            "What's your first and last name?"
         ),
         "firstMessageMode": "assistant-speaks-first",
         "model": {
@@ -133,6 +133,7 @@ def assistant_config(backend_url: str, secret: str | None) -> dict:
             "model": "nova-3",
             "language": os.getenv("STT_LANGUAGE", "multi"),  # English + Spanish code-switching
             "smartFormat": True,
+            "keyterm": ["CareIntake", "Ava"],  # Nova-3 keyterm prompting: fewer mis-hearings of the brand/agent name
         },
         "server": server,
         "serverMessages": ["tool-calls", "status-update", "conversation-update", "end-of-call-report"],
