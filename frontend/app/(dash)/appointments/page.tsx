@@ -7,8 +7,13 @@ import { useApi } from "@/lib/api";
 import type { Appointment } from "@/lib/types";
 
 type Slot = { slot_id: string; start: string; provider: string; spoken: string };
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
-const time = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+// Always show clinic time (what Ava says on the call), not the viewer's local time zone.
+// Matches the backend's CLINIC_TIMEZONE default (America/New_York).
+const TZ = "America/New_York";
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric" });
+const time = (iso: string) => `${new Date(iso).toLocaleTimeString("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" })} ET`;
+const month = (iso: string) => new Date(iso).toLocaleDateString("en-US", { timeZone: TZ, month: "short" });
+const dayNum = (iso: string) => new Date(iso).toLocaleDateString("en-US", { timeZone: TZ, day: "numeric" });
 
 export default function AppointmentsPage() {
   const { data: appts, loading } = useApi<Appointment[]>("/appointments", 10000);
@@ -24,8 +29,8 @@ export default function AppointmentsPage() {
               {appts.map((a) => (
                 <li key={a.id} className="flex items-center gap-4 rounded-xl px-4 py-3.5">
                   <div className="w-16 shrink-0 rounded-xl bg-gradient-to-br from-sky-soft to-violet-soft py-2 text-center">
-                    <p className="text-[11px] font-semibold uppercase text-sky-brand">{new Date(a.slot_start).toLocaleDateString("en-US", { month: "short" })}</p>
-                    <p className="text-[20px] font-semibold leading-none text-ink-900">{new Date(a.slot_start).getDate()}</p>
+                    <p className="text-[11px] font-semibold uppercase text-sky-brand">{month(a.slot_start)}</p>
+                    <p className="text-[20px] font-semibold leading-none text-ink-900">{dayNum(a.slot_start)}</p>
                   </div>
                   <div className="min-w-0 flex-1">
                     <Link href={`/patients?id=${a.patient_id}`} className="text-[14px] font-medium text-ink-900 hover:text-sky-brand">{a.patient_name ?? "Patient"}</Link>

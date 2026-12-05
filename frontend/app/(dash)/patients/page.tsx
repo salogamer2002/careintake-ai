@@ -27,6 +27,11 @@ function Drawer({ id, onClose, onEdit, onDeleted }: { id: string; onClose: () =>
   const { data: p, loading } = useApi<Patient>(`/patients/${id}`);
   const { data: calls } = useApi<Call[]>(`/patients/${id}/calls`);
   const [confirm, setConfirm] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
   const del = async () => {
     const r = await api(`/patients/${id}`, { method: "DELETE" });
     if (r.error) return toast.error(r.error.message);
@@ -36,7 +41,7 @@ function Drawer({ id, onClose, onEdit, onDeleted }: { id: string; onClose: () =>
   return (
     <div className="fixed inset-0 z-40" onClick={onClose}>
       <div className="absolute inset-0 bg-ink-950/30 backdrop-blur-[2px]" />
-      <aside onClick={(e) => e.stopPropagation()} className="scrollbar-thin absolute inset-y-0 right-0 w-full max-w-[520px] overflow-y-auto bg-white shadow-lift">
+      <aside onClick={(e) => e.stopPropagation()} className="scrollbar-thin absolute inset-y-0 right-0 w-full max-w-[520px] overflow-y-auto overscroll-contain bg-white shadow-lift">
         {loading || !p ? <div className="space-y-4 p-6"><Skeleton className="h-16" /><Skeleton className="h-64" /></div> : (
           <>
             <div className="relative overflow-hidden border-b border-line bg-gradient-to-br from-sky-soft via-white to-violet-soft px-6 pb-6 pt-5">
@@ -160,12 +165,12 @@ function PatientsInner() {
                       <div><p className="text-[14px] font-medium text-ink-900">{p.first_name} {p.last_name}</p><p className="text-[12px] text-ink-400">{p.sex} · {p.preferred_language}</p></div>
                     </div>
                   </td>
-                  <td className="px-5 py-3 text-[13px] text-ink-700 tabular">{fmtDob(p.date_of_birth)}<span className="ml-1.5 text-ink-400">({age(p.date_of_birth)})</span></td>
-                  <td className="px-5 py-3 font-mono text-[13px] text-ink-700">{fmtPhone(p.phone_number)}</td>
+                  <td className="whitespace-nowrap px-5 py-3 text-[13px] text-ink-700 tabular">{fmtDob(p.date_of_birth)}<span className="ml-1.5 text-ink-400">({age(p.date_of_birth)})</span></td>
+                  <td className="whitespace-nowrap px-5 py-3 font-mono text-[13px] text-ink-700">{fmtPhone(p.phone_number)}</td>
                   <td className="px-5 py-3 text-[13px] text-ink-700">{p.city}, {p.state}</td>
                   <td className="px-5 py-3 text-[13px] text-ink-700">{p.insurance_provider ?? <span className="text-ink-300">—</span>}</td>
-                  <td className="px-5 py-3"><Badge tone={SOURCE_LABEL[p.source]?.tone}>{SOURCE_LABEL[p.source]?.label ?? p.source}</Badge></td>
-                  <td className="px-5 py-3 text-[13px] text-ink-500">{fmtDate(p.created_at)}</td>
+                  <td className="whitespace-nowrap px-5 py-3"><Badge tone={SOURCE_LABEL[p.source]?.tone}>{SOURCE_LABEL[p.source]?.label ?? p.source}</Badge></td>
+                  <td className="whitespace-nowrap px-5 py-3 text-[13px] text-ink-500">{fmtDate(p.created_at)}</td>
                 </tr>
               ))}
             </tbody>

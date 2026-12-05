@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Input } from "@/components/ui";
@@ -15,6 +15,12 @@ type Form = typeof blank;
 const OPTIONAL = new Set(["email", "address_line_2", "insurance_provider", "insurance_member_id", "emergency_contact_name", "emergency_contact_phone"]);
 
 export function PatientForm({ patient, onClose, onSaved }: { patient?: Patient | null; onClose: () => void; onSaved: (p: Patient) => void }) {
+  // Escape closes the form. Capture phase + stopImmediatePropagation so a panel underneath does not also close.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [onClose]);
   const init: Form = patient
     ? (Object.fromEntries(Object.keys(blank).map((k) => {
         const v = (patient as unknown as Record<string, string | null>)[k];
@@ -50,7 +56,7 @@ export function PatientForm({ patient, onClose, onSaved }: { patient?: Patient |
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink-950/40 p-4 backdrop-blur-sm sm:p-10" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-ink-950/40 p-4 backdrop-blur-sm sm:p-10" onClick={onClose}>
       <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="card w-full max-w-3xl shadow-lift" noValidate>
         <div className="flex items-center justify-between border-b border-line px-6 py-4">
           <div>

@@ -52,7 +52,8 @@ export default function Developers() {
     <>
       <PageHeader eyebrow="Developers" title="REST API &" highlight="testing guide" subtitle="The voice agent and this dashboard use the same service layer and validation as the public API. Interactive OpenAPI docs live at /docs on the API host."
         actions={<a href={`${BASE}/docs`} target="_blank" rel="noreferrer"><Button variant="outline" icon={BookOpen}>OpenAPI docs</Button></a>} />
-      <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+      {/* min-w-0 on the columns lets the long curl/JSON blocks scroll inside their box on phones instead of widening the page */}
+      <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr] [&>*]:min-w-0">
         <Card>
           <CardHeader title="Endpoints" subtitle={`Base URL ${BASE} · header X-API-Key · envelope {"data", "error"}`} icon={Code2} />
           <ul className="divide-y divide-line">
@@ -76,7 +77,7 @@ export default function Developers() {
         </Card>
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Quick start" icon={Code2} action={<button onClick={() => { navigator.clipboard.writeText(curl); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="text-ink-400 hover:text-ink-900">{copied ? <Check size={16} /> : <ClipboardCopy size={16} />}</button>} />
+            <CardHeader title="Quick start" icon={Code2} action={<button onClick={() => { navigator.clipboard.writeText(curl); setCopied(true); setTimeout(() => setCopied(false), 1500); }} aria-label={copied ? "Copied" : "Copy curl command"} title="Copy" className="-m-2.5 rounded-lg p-2.5 text-ink-400 hover:bg-canvas hover:text-ink-900">{copied ? <Check size={16} /> : <ClipboardCopy size={16} />}</button>} />
             <pre className="mx-6 mb-6 overflow-x-auto rounded-xl bg-ink-950 p-4 font-mono text-[12px] leading-relaxed text-sky-100">{curl}</pre>
           </Card>
           <Card>

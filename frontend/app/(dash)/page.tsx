@@ -74,7 +74,7 @@ export default function Overview() {
               <p className="mt-1 text-[20px] font-semibold text-ink-900">In-browser voice call</p>
             )}
             <div className="mt-3 flex flex-wrap gap-1.5">{["Validated fields", "Read-back", "EN · ES"].map((t) => <span key={t} className="rounded-full bg-canvas px-2 py-0.5 text-[11px] font-medium text-ink-500 ring-1 ring-line">{t}</span>)}</div>
-            <Link href="/voice" className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-action hover:underline">Or talk in your browser <ArrowUpRight size={14} /></Link>
+            <Link href="/voice" className="mt-1 inline-flex items-center gap-1.5 py-2 text-[13px] font-medium text-action hover:underline">Or talk in your browser <ArrowUpRight size={14} /></Link>
           </div>
         </div>
       </Card>
@@ -139,7 +139,7 @@ export default function Overview() {
 
       <Reveal delay={0.24} className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Newest patients" icon={Users} action={<Link href="/patients" className="text-[13px] font-medium text-sky-brand hover:underline">View all</Link>} />
+          <CardHeader title="Newest patients" icon={Users} action={<Link href="/patients" className="-my-2 py-2 text-[13px] font-medium text-sky-brand hover:underline">View all</Link>} />
           <ul className="divide-y divide-line px-2 pb-2">
             {(patients ?? []).map((p) => (
               <li key={p.patient_id}>
@@ -160,7 +160,7 @@ export default function Overview() {
           </ul>
         </Card>
         <Card>
-          <CardHeader title="Recent calls" icon={CalendarCheck} action={<Link href="/calls" className="text-[13px] font-medium text-sky-brand hover:underline">All transcripts</Link>} />
+          <CardHeader title="Recent calls" icon={CalendarCheck} action={<Link href="/calls" className="-my-2 py-2 text-[13px] font-medium text-sky-brand hover:underline">All transcripts</Link>} />
           <ul className="divide-y divide-line px-2 pb-2">
             {(calls ?? []).map((c) => (
               <li key={c.id}>

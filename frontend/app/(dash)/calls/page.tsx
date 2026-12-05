@@ -84,7 +84,7 @@ function CallsInner() {
       <PageHeader eyebrow="Conversations" title="Calls &" highlight="transcripts" subtitle="Every voice session with its full transcript, AI summary and the exact tool calls the agent made." />
       <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
         <Card className="h-fit overflow-hidden">
-          <div className="border-b border-line px-5 py-3.5 text-[13px] font-semibold text-ink-900">{data?.length ?? 0} calls</div>
+          <div className="border-b border-line px-5 py-3.5 text-[13px] font-semibold text-ink-900">{data?.length ?? 0} {data?.length === 1 ? "call" : "calls"}</div>
           <ul className="scrollbar-thin max-h-[720px] divide-y divide-line overflow-y-auto">
             {loading && !data && Array.from({ length: 5 }).map((_, i) => <li key={i} className="p-4"><Skeleton className="h-10" /></li>)}
             {(data ?? []).map((c) => (
