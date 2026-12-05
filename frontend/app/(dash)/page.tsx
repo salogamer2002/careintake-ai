@@ -85,8 +85,8 @@ export default function Overview() {
           <>
             <Kpi icon={Users} label="Active patients" value={s?.total_patients ?? 0} hint={`${s?.registrations_today ?? 0} registered today`} tone="#1c9ad6" spark={trend.map((d) => d.registrations)} />
             <Kpi icon={Sparkles} label="Registered by voice" value={s?.voice_registrations ?? 0} hint="Created through the phone agent" tone="#7a5cf0" spark={trend.map((d) => d.calls)} />
-            <Kpi icon={TrendingUp} label="Call completion" value={s?.completion_rate != null ? `${Math.round(s.completion_rate * 100)}%` : "—"} hint={`${s?.successful_calls ?? 0} of ${s?.total_calls ?? 0} calls saved a record`} tone="#12a87a" />
-            <Kpi icon={Clock} label="Avg. call length" value={fmtDuration(s?.avg_call_seconds)} hint={`${s?.appointments ?? 0} appointments booked`} tone="#f26a2e" />
+            <Kpi icon={TrendingUp} label="Call completion" value={s?.completion_rate != null ? `${Math.round(s.completion_rate)}%` : "—"} hint={`${s?.successful_calls ?? 0} of ${s?.total_calls ?? 0} calls saved a record`} tone="#12a87a" />
+            <Kpi icon={Clock} label="Avg. call length" value={fmtDuration(s?.avg_call_seconds)} hint={`${s?.appointments ?? 0} appointment${(s?.appointments ?? 0) === 1 ? "" : "s"} booked`} tone="#f26a2e" />
           </>
         )}
       </Reveal>

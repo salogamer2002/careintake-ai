@@ -15,7 +15,7 @@ export type Call = {
 };
 export type Stats = {
   total_patients: number; registrations_today: number; voice_registrations: number; seed_patients: number;
-  total_calls: number; active_calls: number; successful_calls: number; completion_rate: number | null;
+  total_calls: number; active_calls: number; successful_calls: number; completion_rate: number | null /* already a percentage, 0–100 */;
   avg_call_seconds: number | null; outcomes: Record<string, number>; sources: Record<string, number>;
   languages: Record<string, number>; states: Record<string, number>; appointments: number;
   trend: { date: string; registrations: number; calls: number }[];
