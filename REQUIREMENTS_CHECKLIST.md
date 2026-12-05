@@ -35,7 +35,7 @@ Legend: ✅ done & verified · 🟡 done, awaiting external step · ⬜ not done
 | Spanish support | ✅ |
 | Call transcripts + AI summaries | ✅ |
 | Dashboard | ✅ https://careintake-dashboard.vercel.app |
-| Automated tests | ✅ 29 passing |
+| Automated tests | ✅ 34 passing |
 
 ## Deliverables
 | Item | Status |
