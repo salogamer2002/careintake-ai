@@ -13,3 +13,4 @@ scripts/.vapi-state.json
 *.pdf
 SUBMISSION_EMAIL_DRAFT.md
 DEMO_VIDEO_SCRIPT.md
+.vercel
