@@ -113,6 +113,19 @@ export default function VoicePage() {
   useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" }); }, [lines]);
   useEffect(() => () => { vapiRef.current?.stop(); }, []);
 
+  // Daily (Vapi's WebRTC layer) logs "Meeting ended due to ejection" via console.error every time the
+  // assistant hangs up. It is a normal end of call, but Next's dev overlay shows it as an error, so drop
+  // just that message while this page is open. Every other console.error still goes through.
+  useEffect(() => {
+    const original = console.error;
+    console.error = (...args: unknown[]) => {
+      const text = args.map((a) => (typeof a === "string" ? a : a instanceof Error ? a.message : "")).join(" ");
+      if (/meeting ended due to ejection|meeting has ended/i.test(text)) return;
+      original(...args);
+    };
+    return () => { console.error = original; };
+  }, []);
+
   const start = useCallback(async () => {
     if (!cfg?.vapi_public_key || !cfg.vapi_assistant_id) return;
     setStatus("connecting"); setLines([]); setCall(null); setCallId(null); setElapsed(0); setMuted(false);
